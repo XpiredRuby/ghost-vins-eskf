@@ -105,7 +105,11 @@ void ESKF::updateGravity(const Eigen::Vector3d& accel_m)
     const Eigen::Vector3d g_NED(0.0, 0.0, gravity_);          // site-specific g
     const Eigen::Vector3d g_pred = R.transpose() * g_NED;     // expected gravity in camera frame
 
-    const Eigen::Vector3d y = accel_m - g_pred;  // innovation
+    // Accelerometer measurement model: z = R^T g + b_a + v.
+    // The H accel-bias block below is +I, so the nominal estimated bias must be
+    // included in h(x). Omitting b_a_ makes repeated updates keep re-observing an
+    // already-estimated bias and drives the nominal bias away from the measurement.
+    const Eigen::Vector3d y = accel_m - (g_pred + b_a_);  // innovation
 
     // H = [skew(g_pred) | I3 | 0_{3x3}]  (3x9)
     // Middle block I3 couples accel bias error to the measurement.
