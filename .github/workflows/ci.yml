@@ -27,7 +27,10 @@ jobs:
       - name: Install pinned Python dependencies
         run: |
           python3 -m pip install --upgrade pip
-          python3 -m pip install -r requirements.txt
+          python3 -m pip install -r requirements-dev.txt
+
+      - name: Run high-confidence Python correctness lint
+        run: ruff check .
 
       - name: Validate interactive showcase JavaScript
         run: node --check ghost_sim_ros2/docs/assets/showcase.js
