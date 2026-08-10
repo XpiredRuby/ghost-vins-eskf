@@ -1,0 +1,30 @@
+name: Technical question
+description: Ask about the architecture, evidence, assumptions, or reproducibility
+title: "question: "
+labels: ["question"]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: What would you like clarified?
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Estimation / filtering
+        - Guidance and control
+        - Hardware / ROS 2
+        - Verification / evidence
+        - Reproducibility / tooling
+        - Documentation / claim boundary
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Link the file, result, equation, or experiment you are referring to when possible.

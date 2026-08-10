@@ -1,0 +1,39 @@
+name: Bug report
+description: Report reproducible incorrect behavior in GHOST-X
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Thanks for reporting a reproducible defect. Please distinguish software behavior from an unsupported engineering-performance claim."
+  - type: textarea
+    id: observed
+    attributes:
+      label: Observed behavior
+      description: What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What should have happened, and what requirement/test defines that expectation?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction
+      description: Commands, configuration, seed, input artifact, and minimal steps.
+    validations:
+      required: true
+  - type: input
+    id: revision
+    attributes:
+      label: Commit or release
+      placeholder: commit SHA or ghost-x-v1.0.0
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Logs or evidence
+      description: Link or paste the smallest relevant output. Do not post secrets or private data.

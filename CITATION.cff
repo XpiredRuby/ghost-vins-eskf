@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use GHOST-X in academic or engineering work, please cite this software release."
+title: "GHOST-X: Occlusion-tolerant target-state estimation for GPS-denied robotics"
+type: software
+authors:
+  - family-names: Nair
+    given-names: Vinayak Manoj
+repository-code: "https://github.com/XpiredRuby/ghost-vins-eskf"
+url: "https://xpiredruby.github.io/ghost-vins-eskf/"
+version: "1.0.0"
+date-released: "2026-07-16"
+license: MIT
