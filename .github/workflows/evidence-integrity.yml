@@ -1,17 +1,15 @@
 name: GHOST Evidence Integrity
 
 on:
+  push:
+    branches: [main]
   pull_request:
-    paths:
-      - 'ghost_sim_ros2/tools/evidence_integrity.py'
-      - 'ghost_sim_ros2/test/test_evidence_integrity.py'
-      - 'ghost_sim_ros2/docs/GHOST_EVIDENCE_INTEGRITY.md'
-      - '.github/workflows/evidence-integrity.yml'
+    branches: [main]
   workflow_dispatch:
 
 jobs:
-  evidence-integrity:
-    runs-on: ubuntu-latest
+  release-evidence-integrity:
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout
@@ -22,13 +20,29 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Install test dependency
-        run: python -m pip install --upgrade pip pytest
+      - name: Verify frozen release evidence against working tree
+        run: python ghost_sim_ros2/tools/verify_release_manifest.py
 
-      - name: Compile evidence tool
+  evidence-package-tests:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install focused test dependency
+        run: python -m pip install pytest
+
+      - name: Compile evidence tools
         run: |
           python -m py_compile \
             ghost_sim_ros2/tools/evidence_integrity.py \
+            ghost_sim_ros2/tools/verify_release_manifest.py \
             ghost_sim_ros2/test/test_evidence_integrity.py
 
       - name: Run focused evidence-integrity tests
