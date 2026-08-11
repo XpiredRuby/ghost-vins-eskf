@@ -1,0 +1,12 @@
+target-version = "py311"
+line-length = 100
+extend-exclude = [
+  "ghost_sim_ros2/docs",
+  "docs/history",
+]
+
+[lint]
+# Start with high-confidence correctness rules rather than forcing a repository-
+# wide style rewrite. Broaden this list only after existing violations are
+# reviewed intentionally.
+select = ["E9", "F63", "F7", "F82"]

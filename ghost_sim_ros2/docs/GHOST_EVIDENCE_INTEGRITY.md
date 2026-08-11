@@ -13,6 +13,23 @@ Not guaranteed: PHYSICAL_TRIAL_VALIDITY_OR_CORRECT_EXPERIMENTAL_INTERPRETATION
 
 Checksums show whether packaged bytes changed. They do not prove that the camera remained rigid, the endpoint was measured correctly, or the estimator interpretation is scientifically valid. Those requirements remain in the collection protocols and operator attestations.
 
+## Release-manifest integrity tier
+
+`ghost_sim_ros2/docs/GHOST_X_RELEASE_MANIFEST.json` records SHA-256 hashes for the retained release evidence. CI recomputes the listed file sizes and SHA-256 values against the checkout with:
+
+```bash
+python3 ghost_sim_ros2/tools/verify_release_manifest.py
+```
+
+The gate is deliberately split by semantics:
+
+- **Immutable evidence:** retained GHOST-X reports, protocols, traceability, and machine-readable evidence entries are checked byte-for-byte and fail the workflow if a file is missing or drifts.
+- **Mutable build provenance:** workflow definitions under `.github/workflows/` are version-controlled provenance, but are expected to change as CI is maintained. Historical manifest entries in this namespace are reported separately and are not treated as frozen evidence.
+
+This avoids two bad outcomes: allowing evidence drift because tooling also changes, or freezing CI forever merely because a release recorded the workflow used at that time. Future release-manifest generation should keep mutable tooling provenance separate from the immutable evidence tier.
+
+The verifier does **not** rewrite evidence and does not “repair” a mismatch. A mismatch requires an explicit engineering decision about whether the release evidence was changed improperly or a new release/evidence baseline is warranted.
+
 ## Create a controlled-R archive
 
 Write the archive outside the source directory:
@@ -128,4 +145,4 @@ PYTHONPATH=ghost_sim_ros2/tools \
 python3 -m pytest -q ghost_sim_ros2/test/test_evidence_integrity.py
 ```
 
-Focused tests cover complete packaging, missing required files, explicitly incomplete backups, overwrite prevention and deliberate ZIP-member tampering.
+Focused tests cover complete packaging, missing required files, explicitly incomplete backups, overwrite prevention and deliberate ZIP-member tampering. The repository-level release verifier runs independently in CI on every pull request to `main`.

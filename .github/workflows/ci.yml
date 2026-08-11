@@ -8,38 +8,37 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Install dependencies
+      - name: Set up Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '24'
+
+      - name: Install system dependencies
         run: |
           sudo apt-get update -y
           sudo apt-get install -y cmake libeigen3-dev libgtest-dev python3 python3-pip
+
+      - name: Install pinned Python dependencies
+        run: |
           python3 -m pip install --upgrade pip
-          python3 -m pip install numpy matplotlib pytest
+          python3 -m pip install -r requirements-dev.txt
+
+      - name: Run high-confidence Python correctness lint
+        run: ruff check .
 
       - name: Validate interactive showcase JavaScript
         run: node --check ghost_sim_ros2/docs/assets/showcase.js
 
-      - name: Run Python unit tests
+      - name: Run full Python test suite
         run: |
           cd ghost_sim_ros2
-          PYTHONPATH="$PWD" python3 -m pytest -q \
-            test/test_stationary_noise_analysis.py \
-            test/test_stationary_gate.py \
-            test/test_measurement_r.py \
-            test/test_observability_crlb.py \
-            test/test_imm_tracker.py \
-            test/test_stats_harness.py \
-            test/test_tracker_comparison.py \
-            test/test_grid_validation_analysis.py \
-            test/test_statistical_comparison.py \
-            test/test_export_demo_artifact.py \
-            test/test_public_results_package.py \
-            test/test_interactive_showcase.py
+          PYTHONPATH="$PWD" python3 -m pytest -q
 
       - name: Verify public results data are reproducible
         run: |
@@ -63,72 +62,10 @@ jobs:
           cmake --build build --parallel
 
       - name: Run C++ unit tests
-        run: |
-          cd build
-          ctest --output-on-failure
+        run: ctest --test-dir build --output-on-failure
 
-  nis_gate_attitude:
-    runs-on: ubuntu-22.04
-    needs: build
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Install Python and scipy
-        run: |
-          sudo apt-get update -y
-          sudo apt-get install -y python3 python3-pip
-          python3 -m pip install scipy
-
-      - name: NIS gate attitude
-        run: |
-          if [ ! -f logs/nis_camera_gravity.csv ]; then
-            echo "Skipping NIS gate: logs/nis_camera_gravity.csv is not present."
-            exit 0
-          fi
-          python3 analysis/nis_validation.py --log logs/nis_camera_gravity.csv --dof 3 --confidence 0.95 --fail-on-violation
-
-  nis_gate_cv:
-    runs-on: ubuntu-22.04
-    needs: build
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Install Python and scipy
-        run: |
-          sudo apt-get update -y
-          sudo apt-get install -y python3 python3-pip
-          python3 -m pip install scipy
-
-      - name: NIS gate CV
-        run: |
-          if [ ! -f logs/nis_cv_tracker.csv ]; then
-            echo "Skipping NIS gate: logs/nis_cv_tracker.csv is not present."
-            exit 0
-          fi
-          python3 analysis/nis_validation.py --log logs/nis_cv_tracker.csv --dof 3 --confidence 0.95 --fail-on-violation
-
-  nis_gate_ctrv:
-    runs-on: ubuntu-22.04
-    needs: build
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Install Python and scipy
-        run: |
-          sudo apt-get update -y
-          sudo apt-get install -y python3 python3-pip
-          python3 -m pip install scipy
-
-      - name: NIS gate CTRV
-        run: |
-          if [ ! -f logs/nis_ctrv_tracker.csv ]; then
-            echo "Skipping NIS gate: logs/nis_ctrv_tracker.csv is not present."
-            exit 0
-          fi
-          python3 analysis/nis_validation.py --log logs/nis_ctrv_tracker.csv --dof 2 --confidence 0.95 --fail-on-violation
+  # The former NIS jobs silently returned success when logs/nis_*.csv was absent.
+  # They are intentionally removed rather than replaced with synthetic chi-square
+  # samples, which would test only the validator and not estimator consistency.
+  # Restore these as required checks only when deterministic filter-derived NIS
+  # inputs are generated or retained by the repository itself.

@@ -50,7 +50,32 @@ TEST(ESKFTest, UpdateGravityPerfectMeasurementReducesCovariance)
     EXPECT_LT(P_after.trace(), P_before.trace());
 }
 
-// Test 3: ZARU getH() — last 3x3 block must be I3, first 6 columns must be zero
+// Test 3: gravity-axis accelerometer bias is observable in the gravity update.
+// A z-axis bias is chosen intentionally: with gravity alone, horizontal accel
+// bias and small tilt are locally coupled, so this test does not overclaim
+// full 3-axis bias observability from a single gravity vector.
+TEST(ESKFTest, GravityUpdateConvergesGravityAxisAccelBias)
+{
+    ESKF eskf;
+    eskf.initialize(Eigen::Quaterniond::Identity());
+    eskf.setProcessNoise(1e-6, 1e-6);
+    eskf.setSigmaAccelMeas(0.05);
+
+    const double true_bias_z = 0.12;
+    const Eigen::Vector3d accel_biased(0.0, 0.0, 9.81 + true_bias_z);
+
+    for (int i = 0; i < 200; ++i) {
+        eskf.updateGravity(accel_biased);
+    }
+
+    const Eigen::Vector3d estimated_bias = eskf.getAccelBias();
+    EXPECT_NEAR(estimated_bias.z(), true_bias_z, 2e-3)
+        << "Gravity update must converge to a constant gravity-axis accelerometer bias";
+    EXPECT_NEAR(estimated_bias.x(), 0.0, 1e-6);
+    EXPECT_NEAR(estimated_bias.y(), 0.0, 1e-6);
+}
+
+// Test 4: ZARU getH() — last 3x3 block must be I3, first 6 columns must be zero
 TEST(ZARUTest, HMatrixExtractsGyroBiasLastBlock)
 {
     ZARU zaru;
@@ -65,7 +90,7 @@ TEST(ZARUTest, HMatrixExtractsGyroBiasLastBlock)
     EXPECT_TRUE(h_zero_ok) << "H first 6 columns (attitude + accel bias) must be zero";
 }
 
-// Test 4: SageHusa — R stays positive definite after 100 random innovation updates
+// Test 5: SageHusa — R stays positive definite after 100 random innovation updates
 TEST(SageHusaTest, RRemainsPositiveDefiniteAfterRandomUpdates)
 {
     SageHusa sh(3);
