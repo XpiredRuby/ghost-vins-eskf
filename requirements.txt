@@ -1,7 +1,7 @@
 # Reproducible Python environment for analysis, tests, and CI.
 # Versions are deliberately pinned; update through an explicit dependency PR.
 numpy==2.2.6
-scipy==1.15.3
+scipy==1.18.0
 matplotlib==3.10.9
 pytest==9.1.1
 PyYAML==6.0.3
